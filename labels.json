@@ -1,0 +1,50 @@
+{
+  "$comment": "Single source of truth for the pipeline labels. docs/PIPELINE.md carries a generated copy of this table and `node scripts/check-docs.mjs` fails when the two disagree. Apply to a repo with `node scripts/sync-labels.mjs --repo <owner>/<name> --apply`.",
+  "labels": [
+    {
+      "name": "agent:claude",
+      "color": "8b5cf6",
+      "description": "Claude Code owns this card"
+    },
+    {
+      "name": "agent:codex",
+      "color": "f59e0b",
+      "description": "Codex owns this card"
+    },
+    {
+      "name": "agent:opencode",
+      "color": "22c55e",
+      "description": "OpenCode owns this card"
+    },
+    {
+      "name": "phase:plan",
+      "color": "d0bfff",
+      "description": "Spec and architecture"
+    },
+    {
+      "name": "phase:implement",
+      "color": "a5d8ff",
+      "description": "Implementation"
+    },
+    {
+      "name": "phase:review",
+      "color": "ffd8a8",
+      "description": "Independent review only"
+    },
+    {
+      "name": "needs-review",
+      "color": "ef4444",
+      "description": "Human or Codex must look"
+    },
+    {
+      "name": "ready-to-merge",
+      "color": "16a34a",
+      "description": "Gate passed, safe to merge"
+    },
+    {
+      "name": "blocked",
+      "color": "1e1e1e",
+      "description": "Waiting on a decision or secret"
+    }
+  ]
+}
