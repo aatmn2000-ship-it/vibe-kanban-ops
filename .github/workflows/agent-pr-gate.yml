@@ -1,5 +1,10 @@
 name: agent-pr-gate
 
+# Required status check for `main`. The rules live in scripts/pr-gate.mjs so they
+# are unit-tested and copyable into a product repo; this file only fetches data,
+# posts one comment, and fails the job. Do not rename the job: branch protection
+# references the check by name (`agent-pr-gate`).
+
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened, labeled, unlabeled, ready_for_review]
@@ -10,64 +15,118 @@ permissions:
 
 jobs:
   agent-pr-gate:
+    name: agent-pr-gate
     runs-on: ubuntu-latest
+    env:
+      GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      - name: Validate agent PR
+      - name: Check out the gate logic
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Test the gate before trusting its verdict
+        run: node --test
+
+      - name: Collect pull request data
         uses: actions/github-script@v7
         with:
           script: |
+            const fs = require('fs');
             const pr = context.payload.pull_request;
-            const labels = (pr.labels || []).map(l => l.name);
-            const agentLabels = labels.filter(n => n.startsWith('agent:'));
-            const body = pr.body || '';
-            const requiredHeadings = ['## Summary', '## Issue', '## Agent', '## Test evidence'];
-            const missingHeadings = requiredHeadings.filter(h => !body.includes(h));
-            const failures = [];
+            const { owner, repo } = context.repo;
+            const pull_number = pr.number;
 
-            if (agentLabels.length === 0) {
-              failures.push('Add exactly one executor label: agent:opencode, agent:codex, or agent:claude.');
-            }
-            if (agentLabels.length > 1) {
-              failures.push('Use a single executor label. Multiple agent:* labels make the lane ambiguous.');
-            }
-            if (missingHeadings.length) {
-              failures.push('PR body is missing: ' + missingHeadings.join(', ') + '. Use .github/pull_request_template.md.');
-            }
-            if (pr.base && pr.base.ref === 'main' && pr.head && pr.head.ref === 'main') {
-              failures.push('Do not open a PR from main onto main.');
+            let files = [];
+            try {
+              const listed = await github.paginate(github.rest.pulls.listFiles, {
+                owner, repo, pull_number, per_page: 100,
+              });
+              files = listed.slice(0, 300).map((f) => ({
+                filename: f.filename,
+                patch: typeof f.patch === 'string' ? f.patch.slice(0, 20000) : '',
+              }));
+              if (listed.length > files.length) {
+                core.warning(`gate scanned the first ${files.length} of ${listed.length} changed files`);
+              }
+            } catch (err) {
+              core.warning(`changed-file list unavailable: ${err.message}`);
             }
 
+            let reviews = [];
+            try {
+              reviews = await github.paginate(github.rest.pulls.listReviews, {
+                owner, repo, pull_number, per_page: 100,
+              });
+            } catch (err) {
+              core.warning(`review list unavailable: ${err.message}`);
+            }
+
+            const payload = {
+              number: pull_number,
+              title: pr.title || '',
+              body: pr.body || '',
+              labels: (pr.labels || []).map((l) => l.name),
+              headRef: pr.head ? pr.head.ref : '',
+              baseRef: pr.base ? pr.base.ref : '',
+              isDraft: Boolean(pr.draft),
+              author: pr.user ? { login: pr.user.login } : undefined,
+              files,
+              reviews: reviews.map((r) => ({
+                state: r.state,
+                author: r.user ? { login: r.user.login } : undefined,
+              })),
+            };
+            fs.writeFileSync('/tmp/pr-payload.json', JSON.stringify(payload));
+            core.info(`gate payload: ${payload.labels.join(', ') || 'no labels'}; ${files.length} files; ${reviews.length} reviews`);
+
+      - name: Evaluate gate
+        continue-on-error: true
+        run: >
+          node scripts/pr-gate.mjs
+          --payload /tmp/pr-payload.json
+          --comment /tmp/gate-comment.md
+          --json /tmp/gate-result.json
+
+      - name: Update the gate comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const pr = context.payload.pull_request;
+            const { owner, repo } = context.repo;
+            let body;
+            try {
+              body = fs.readFileSync('/tmp/gate-comment.md', 'utf8');
+            } catch (err) {
+              core.setFailed(`gate comment body missing: ${err.message}`);
+              return;
+            }
             const marker = '<!-- agent-pr-gate -->';
-            const status = failures.length
-              ? '**agent-pr-gate failed**'
-              : '**agent-pr-gate passed**';
-            const details = failures.length
-              ? failures.map(f => `- ${f}`).join('\n')
-              : `- Executor: ${agentLabels[0]}\n- Labels: ${labels.join(', ') || '(none)'}`;
-            const commentBody = `${marker}\n${status}\n\n${details}\n`;
-
             const comments = await github.paginate(github.rest.issues.listComments, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: pr.number,
+              owner, repo, issue_number: pr.number,
             });
-            const existing = comments.find(c => c.body && c.body.includes(marker));
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
             if (existing) {
               await github.rest.issues.updateComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                comment_id: existing.id,
-                body: commentBody,
+                owner, repo, comment_id: existing.id, body,
               });
             } else {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: pr.number,
-                body: commentBody,
-              });
+              await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
             }
 
-            if (failures.length) {
-              core.setFailed(failures.join(' '));
+      - name: Enforce gate result
+        run: |
+          node -e '
+            const r = JSON.parse(require("fs").readFileSync("/tmp/gate-result.json", "utf8"));
+            if (r.ok) {
+              console.log("agent-pr-gate passed" + (r.warnings.length ? ` with ${r.warnings.length} advisory note(s)` : ""));
+              process.exit(0);
             }
+            console.error("agent-pr-gate failed:");
+            for (const f of r.failures) console.error(`  [${f.code}] ${f.message}`);
+            process.exit(1);
+          '
