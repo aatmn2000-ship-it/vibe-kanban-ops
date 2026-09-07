@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+.vibe-kanban/
+.vibe/
+*.worktree/
+.DS_Store
+node_modules/

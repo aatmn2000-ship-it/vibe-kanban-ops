@@ -1,0 +1,43 @@
+name: Agent task
+description: Work for Claude, OpenCode, or Codex on an isolated branch
+title: "[agent] "
+labels: ["needs-review"]
+body:
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Executor
+      options:
+        - Claude Code (plan)
+        - OpenCode (implement)
+        - Codex (review)
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Phase
+      options:
+        - plan
+        - implement
+        - review
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: What done looks like.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints
+      description: Non-goals, files that must not change, secrets that must not be committed.
+  - type: input
+    id: product_repo
+    attributes:
+      label: Product repository
+      description: owner/name if this card is about another repo
+      placeholder: aatmn2000-ship-it/coding
