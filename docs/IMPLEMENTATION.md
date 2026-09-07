@@ -5,6 +5,8 @@
 - Author: Arena agent (human-directed) on `arena/01a07da5-vibe-kanban-ops`
 - Roadmap: [`docs/ROADMAP.md`](ROADMAP.md) (vision + the 15 non-negotiable rules)
 - Audience: implement lanes (OpenCode and later agents), human maintainer
+- **V0.1 status: implemented** — see `src/vibe_kanban_ops/`. Verify with
+  `pytest -q`, `ruff check .`, `mypy src`, or drive it with the `ops` CLI.
 
 This document turns the curated roadmap into a buildable plan. It is split
 into two halves: **how we build it** (§1–§5, §9–§12) and **what GitHub and the
@@ -101,7 +103,7 @@ Rule 15. No module imports another module's concrete implementation.
 Each phase ends with its acceptance bar met and evidence committed — an agent
 cannot declare a phase done (Rule 5).
 
-### V0.1 — Walking skeleton *(highest priority; de-risks Rules 6, 9, 10)*
+### V0.1 — Walking skeleton *(implemented this session)*
 
 Goal: one end-to-end governed run with no real agent or token spent.
 
@@ -426,9 +428,9 @@ claim (Rule 5).
 
 ## 12. Next actions (sequenced)
 
-1. Human signs ADR-0001 (code location) + confirms P0 adapter set.
+1. ~~Human signs ADR-0001 (code location)~~ → recorded as `docs/decisions/0001-code-location.md`;
+   confirm P0 adapter set.
 2. Pick the workflow engine (roadmap open decision #3).
-3. Scaffold V0.1: `core/`, `agents/adapters/`, `workflows/`, `gates/`,
-   `evidence/`, `cli/`, `tests/` + ruff/mypy/pytest CI.
-4. Ship the V0.1 walking skeleton; demonstrate the fail-closed path.
+3. ~~Scaffold V0.1~~ → done (this session).
+4. ~~Ship the V0.1 walking skeleton; demonstrate the fail-closed path~~ → done (this session).
 5. Proceed through V0.2 → V0.7 as evidence accumulates.

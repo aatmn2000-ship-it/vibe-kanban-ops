@@ -1,8 +1,27 @@
+# Secrets & local state (never commit — AGENTS.md rule 7)
 .env
 .env.*
 !.env.example
+.ops/
 .vibe-kanban/
 .vibe/
 *.worktree/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS / editor
 .DS_Store
 node_modules/

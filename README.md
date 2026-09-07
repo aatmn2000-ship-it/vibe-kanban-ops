@@ -83,3 +83,21 @@ GitHub permissions, and requirements — lives in
 [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md). The earlier 56-section
 plan was curated: the highest-value, market-aligned features were kept, and
 the rest was discarded.
+
+## Walking skeleton (V0.1)
+
+A minimal governed loop is implemented in `src/vibe_kanban_ops/` as the
+`ops` CLI: policy → mock agent → quality gates → auditable run record,
+deny-by-default and fail-closed.
+
+```bash
+pip install -e ".[dev]"          # Python 3.11+
+ops init
+ops project demo --repository aatmn2000-ship-it/vibe-kanban-ops
+ops task proj-000001 "add a hello world function" --risk low
+ops workflow run task-000001 --agent mock --role implementer \
+  --build-command "python -c \"print('build ok')\""
+ops run status RUN-000001
+
+pytest -q && ruff check . && mypy src
+```
