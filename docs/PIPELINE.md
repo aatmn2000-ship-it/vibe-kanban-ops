@@ -3,7 +3,7 @@
 ## Flow
 
 1. Create or pick a GitHub issue. Apply `phase:plan` and `agent:claude`.
-2. In Vibe Kanban, create a workspace from that issue. Claude writes the spec.
+2. In Vibe Kanban, create a workspace from that issue. Claude writes the spec (format: `docs/specs/README.md`, skeleton: `docs/specs/TEMPLATE.md`).
 3. Open an implementation issue or flip the same issue to `phase:implement` + `agent:opencode`.
 4. OpenCode works in its own worktree and opens a PR.
 5. Label the PR `needs-review` + `agent:codex`. Codex reviews the diff.
