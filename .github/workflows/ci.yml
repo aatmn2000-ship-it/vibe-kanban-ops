@@ -1,0 +1,38 @@
+name: ci
+
+# Repo self-checks: the gate's own tests and the docs/labels contract.
+# Zero dependencies by design — Node 22 built-ins only, so `npm test` never
+# needs `npm install` on a fresh clone or in CI.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: ${{ matrix.step.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        step:
+          - name: gate and tooling tests
+            run: node --test
+          - name: docs and labels contract
+            run: node scripts/check-docs.mjs
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: ${{ matrix.step.name }}
+        run: ${{ matrix.step.run }}

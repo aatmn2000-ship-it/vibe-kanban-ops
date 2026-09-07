@@ -1,0 +1,28 @@
+{
+  "name": "vibe-kanban-ops",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GitHub-native multi-agent pipeline: Vibe Kanban dispatch, OpenCode / Codex / Claude Code lanes, and the agent-pr-gate that enforces them.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node scripts/check-docs.mjs",
+    "verify": "node scripts/check-docs.mjs && node --test && node scripts/install-pipeline.mjs --selftest",
+    "gate": "node scripts/pr-gate.mjs --payload - --markdown",
+    "labels": "node scripts/sync-labels.mjs",
+    "card": "node scripts/new-card.mjs",
+    "adopt": "node scripts/install-pipeline.mjs"
+  },
+  "keywords": [
+    "vibe-kanban",
+    "github",
+    "agent-pipeline",
+    "opencode",
+    "codex",
+    "claude-code"
+  ]
+}
