@@ -77,7 +77,9 @@ Open issues in this repo are the first wave. Start with the setup issue, then ru
 
 ## Product direction
 
-The product vision, the 15 non-negotiable rules, and the curated roadmap
-live in [`docs/ROADMAP.md`](docs/ROADMAP.md). The earlier 56-section plan was
-curated there: the highest-value, market-aligned features were kept, and the
-rest was respectfully parked or superseded.
+The product vision and the 15 non-negotiable rules live in
+[`docs/ROADMAP.md`](docs/ROADMAP.md). The build plan — phases, tech stack,
+GitHub permissions, and requirements — lives in
+[`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md). The earlier 56-section
+plan was curated: the highest-value, market-aligned features were kept, and
+the rest was discarded.
