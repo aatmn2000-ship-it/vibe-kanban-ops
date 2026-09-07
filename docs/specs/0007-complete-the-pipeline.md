@@ -183,10 +183,17 @@ records, not retroactive blockers.
   `Fixes #`/`Refs #` line; exactly one `agent:*` label; `needs-review` present.
 - [ ] `git diff --check` clean; diff adds no `.env`, no key material, no local Vibe Kanban state
   (`node scripts/check-docs.mjs --json` → no `secrets` findings).
-- Not tested here: whether GitHub actually posts the gate comment and whether the job fails red —
-  that needs a real Actions run on this PR; the human can confirm on the checks tab. Same for
-  branch protection behavior, and for `new-card.mjs --create` / `sync-labels --apply`, which the
-  session token cannot perform (`issues:write` and label writes are unavailable).
+- [x] On the PR after opening: `agent-pr-gate` check green **and** the comment posted by the
+  workflow itself, byte-identical to the local run apart from the appended `[Run log]` link (which
+  only appears in CI, proving `GITHUB_RUN_URL` plumbing reaches the renderer). `ci.yml`'s two matrix
+  jobs green. Verified on run `34153273642` after this PR opened — the gate's verdict on its own
+  diff is the evidence, so this row is checked by the human-visible artifact, not by the module tests.
+- Not tested here: the *failure* path on GitHub. Proving the job turns red needs a second PR from a
+  branch this session may not create (one session, one branch), so it is a 30-second human check:
+  throwaway PR, no labels, no linked card. Locally the same path is asserted by 8 of the 25 gate
+  tests plus the CLI exit-code test. Also untested: branch protection behavior, and
+  `new-card.mjs --create` / `sync-labels --apply` / issue comments, which this token cannot perform
+  (`issues:write` and repo label writes are unavailable; `pulls:write` is why PR labels and comments work).
 
 ## Handoff to OpenCode
 
