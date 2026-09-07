@@ -1,6 +1,6 @@
 # 0007 — Complete the pipeline: tested gate, CI, setup scripts, reconciled docs
 
-- Status: accepted
+- Status: proposed
 - Lane: `agent:claude` + `phase:plan` and `agent:opencode` + `phase:implement`, combined
   because this session executed both (see "Handoff to OpenCode" for why). Card: #7 — the
   session token has no `issues:write`, so the tracking issue could not be opened and GitHub
